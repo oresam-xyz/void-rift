@@ -78,10 +78,9 @@ pub fn sector_map_ui(
             });
         });
 
-    egui::Area::new(egui::Id::new("sector_map"))
-        .fixed_pos(egui::pos2(0.0, 0.0))
+    egui::CentralPanel::default()
+        .frame(egui::Frame::default().fill(egui::Color32::from_rgba_unmultiplied(8, 8, 15, 240)))
         .show(ctx, |ui| {
-            ui.set_min_size(egui::vec2(w, h));
 
             // Title
             ui.vertical_centered(|ui| {
@@ -106,7 +105,8 @@ pub fn sector_map_ui(
             });
 
             let area_top = 60.0;
-            let area_h = h - area_top - 40.0;
+            let panel_h = ui.available_height() + area_top;
+            let area_h = panel_h - area_top - 10.0;
 
             // First pass: allocate click regions for accessible nodes
             for mission in &missions {
