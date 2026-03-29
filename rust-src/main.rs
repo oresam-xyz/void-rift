@@ -109,6 +109,13 @@ fn main() {
             ui::research_tree::research_ui.run_if(in_state(states::GameState::Research)),
         )
         .add_systems(OnExit(states::GameState::Research), systems::research::cleanup_research)
+        // Equipment systems
+        .add_systems(OnEnter(states::GameState::Equipment), ui::equipment::setup_equipment)
+        .add_systems(
+            Update,
+            ui::equipment::equipment_ui.run_if(in_state(states::GameState::Equipment)),
+        )
+        .add_systems(OnExit(states::GameState::Equipment), ui::equipment::cleanup_equipment)
         // Dialogue systems
         .add_systems(OnEnter(states::GameState::Dialogue), systems::dialogue::setup_dialogue)
         .add_systems(

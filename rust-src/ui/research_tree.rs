@@ -98,7 +98,7 @@ pub fn research_ui(
 
                 // Research nodes
                 egui::ScrollArea::vertical()
-                    .max_height(h - 200.0)
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
                     .show(ui, |ui| {
                         for node in &filtered {
                             let is_unlocked = campaign.research_unlocked.contains(&node.id.to_string());

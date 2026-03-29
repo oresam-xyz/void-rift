@@ -36,6 +36,7 @@ pub fn sector_map_ui(
     let mut clicked_mission: Option<(String, MissionType)> = None;
     let mut go_back = false;
     let mut go_research = false;
+    let mut go_equip = false;
 
     // Bottom button bar (rendered first so Area knows available space)
     egui::TopBottomPanel::bottom("sector_map_bottom")
@@ -74,6 +75,22 @@ pub fn sector_map_ui(
                 );
                 if research.clicked() {
                     go_research = true;
+                }
+
+                ui.add_space(20.0);
+
+                let equip = ui.add(
+                    egui::Button::new(
+                        egui::RichText::new("> EQUIP SHIP")
+                            .size(14.0)
+                            .color(egui::Color32::from_rgb(57, 255, 20))
+                            .family(egui::FontFamily::Monospace),
+                    )
+                    .fill(egui::Color32::TRANSPARENT)
+                    .stroke(egui::Stroke::NONE),
+                );
+                if equip.clicked() {
+                    go_equip = true;
                 }
             });
         });
@@ -220,6 +237,8 @@ pub fn sector_map_ui(
         next_state.set(GameState::MainMenu);
     } else if go_research {
         next_state.set(GameState::Research);
+    } else if go_equip {
+        next_state.set(GameState::Equipment);
     } else if let Some((mission_id, mission_type)) = clicked_mission {
         campaign.select_mission(&mission_id);
         match mission_type {

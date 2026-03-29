@@ -10,6 +10,7 @@ pub enum GameState {
     Combat,
     Result,
     Research,
+    Equipment,
     Dialogue,
     GameOver,
 }
