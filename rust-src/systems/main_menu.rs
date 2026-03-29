@@ -88,30 +88,52 @@ pub fn main_menu_ui(
                         // Difficulty selector
                         ui.label(rt("DIFFICULTY:", 12.0, [113, 128, 150]));
                         ui.add_space(5.0);
-                        ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
-                        ui.horizontal(|ui| {
+                        {
                             let difficulties = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard, Difficulty::Nightmare];
                             let diff_colors: [[u8; 3]; 4] = [[57, 255, 20], [0, 255, 255], [255, 170, 0], [255, 45, 85]];
+                            let btn_w = 80.0_f32;
+                            let gap = 6.0_f32;
+                            let total = btn_w * 4.0 + gap * 3.0;
+                            let start_x = (w - total) / 2.0;
+
+                            let y = ui.cursor().min.y;
+                            let mut x = start_x;
+
                             for (diff, color) in difficulties.iter().zip(diff_colors.iter()) {
                                 let is_active = settings.difficulty == *diff;
                                 let tc = if is_active { *color } else { [74, 85, 104] };
-                                let b = ui.add(
-                                    egui::Button::new(rt(diff.label(), 12.0, tc))
-                                        .fill(if is_active {
-                                            egui::Color32::from_rgba_unmultiplied(20, 20, 40, 200)
-                                        } else {
-                                            egui::Color32::TRANSPARENT
-                                        })
-                                        .stroke(if is_active {
-                                            egui::Stroke::new(1.0, egui::Color32::from_rgb(color[0], color[1], color[2]))
-                                        } else {
-                                            egui::Stroke::NONE
-                                        }),
+
+                                let rect = egui::Rect::from_min_size(
+                                    egui::pos2(x, y),
+                                    egui::vec2(btn_w, 22.0),
                                 );
-                                if b.clicked() { settings.difficulty = *diff; }
+
+                                let response = ui.allocate_rect(rect, egui::Sense::click());
+
+                                // Draw button
+                                let painter = ui.painter();
+                                if is_active {
+                                    painter.rect_filled(rect, 2.0, egui::Color32::from_rgba_unmultiplied(20, 20, 40, 200));
+                                    painter.rect_stroke(rect, 2.0, egui::Stroke::new(1.0, egui::Color32::from_rgb(color[0], color[1], color[2])), egui::epaint::StrokeKind::Outside);
+                                }
+                                painter.text(
+                                    rect.center(),
+                                    egui::Align2::CENTER_CENTER,
+                                    diff.label(),
+                                    egui::FontId::monospace(12.0),
+                                    egui::Color32::from_rgb(tc[0], tc[1], tc[2]),
+                                );
+
+                                if response.clicked() {
+                                    settings.difficulty = *diff;
+                                }
+
+                                x += btn_w + gap;
                             }
-                        });
-                        });
+
+                            // Reserve the vertical space
+                            ui.allocate_space(egui::vec2(total, 22.0));
+                        }
 
                         ui.add_space(20.0);
 
