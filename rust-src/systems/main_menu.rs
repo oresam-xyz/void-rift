@@ -86,9 +86,14 @@ pub fn main_menu_ui(
                 match menu_state.mode {
                     MenuMode::Main => {
                         // Difficulty selector
-                        ui.horizontal(|ui| {
-                            ui.label(rt("DIFFICULTY:", 12.0, [113, 128, 150]));
-                            ui.add_space(8.0);
+                        ui.label(rt("DIFFICULTY:", 12.0, [113, 128, 150]));
+                        ui.add_space(5.0);
+                        ui.horizontal_wrapped(|ui| {
+                            let total_w = 4.0 * 90.0 + 3.0 * 5.0; // approximate
+                            let avail = ui.available_width();
+                            if avail > total_w {
+                                ui.add_space((avail - total_w) / 2.0);
+                            }
                             let difficulties = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard, Difficulty::Nightmare];
                             let diff_colors: [[u8; 3]; 4] = [[57, 255, 20], [0, 255, 255], [255, 170, 0], [255, 45, 85]];
                             for (diff, color) in difficulties.iter().zip(diff_colors.iter()) {
