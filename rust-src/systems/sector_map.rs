@@ -32,8 +32,51 @@ pub fn sector_map_ui(
     style.visuals.panel_fill = egui::Color32::from_rgba_unmultiplied(8, 8, 15, 240);
     ctx.set_style(style);
 
-    // Collect mission click actions to apply after rendering
+    // Collect click actions to apply after rendering
     let mut clicked_mission: Option<(String, MissionType)> = None;
+    let mut go_back = false;
+    let mut go_research = false;
+
+    // Bottom button bar (rendered first so Area knows available space)
+    egui::TopBottomPanel::bottom("sector_map_bottom")
+        .frame(
+            egui::Frame::default()
+                .fill(egui::Color32::from_rgba_unmultiplied(8, 8, 15, 240))
+                .inner_margin(egui::Margin { left: 10, right: 10, top: 6, bottom: 6 }),
+        )
+        .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                let back = ui.add(
+                    egui::Button::new(
+                        egui::RichText::new("< BACK TO MENU")
+                            .size(14.0)
+                            .color(egui::Color32::from_rgb(155, 48, 255))
+                            .family(egui::FontFamily::Monospace),
+                    )
+                    .fill(egui::Color32::TRANSPARENT)
+                    .stroke(egui::Stroke::NONE),
+                );
+                if back.clicked() {
+                    go_back = true;
+                }
+
+                ui.add_space(20.0);
+
+                let research = ui.add(
+                    egui::Button::new(
+                        egui::RichText::new("> RESEARCH LAB")
+                            .size(14.0)
+                            .color(egui::Color32::from_rgb(0, 255, 255))
+                            .family(egui::FontFamily::Monospace),
+                    )
+                    .fill(egui::Color32::TRANSPARENT)
+                    .stroke(egui::Stroke::NONE),
+                );
+                if research.clicked() {
+                    go_research = true;
+                }
+            });
+        });
 
     egui::Area::new(egui::Id::new("sector_map"))
         .fixed_pos(egui::pos2(0.0, 0.0))
@@ -169,46 +212,15 @@ pub fn sector_map_ui(
                 );
             }
 
-            // Bottom buttons
-            ui.vertical_centered(|ui| {
-                ui.add_space(h - 55.0);
-
-                ui.horizontal(|ui| {
-                    let back = ui.add(
-                        egui::Button::new(
-                            egui::RichText::new("< BACK TO MENU")
-                                .size(14.0)
-                                .color(egui::Color32::from_rgb(155, 48, 255))
-                                .family(egui::FontFamily::Monospace),
-                        )
-                        .fill(egui::Color32::TRANSPARENT)
-                        .stroke(egui::Stroke::NONE),
-                    );
-                    if back.clicked() {
-                        next_state.set(GameState::MainMenu);
-                    }
-
-                    ui.add_space(20.0);
-
-                    let research = ui.add(
-                        egui::Button::new(
-                            egui::RichText::new("> RESEARCH LAB")
-                                .size(14.0)
-                                .color(egui::Color32::from_rgb(0, 255, 255))
-                                .family(egui::FontFamily::Monospace),
-                        )
-                        .fill(egui::Color32::TRANSPARENT)
-                        .stroke(egui::Stroke::NONE),
-                    );
-                    if research.clicked() {
-                        next_state.set(GameState::Research);
-                    }
-                });
-            });
+            // (bottom buttons are in the TopBottomPanel above)
         });
 
-    // Apply click action after the UI closure
-    if let Some((mission_id, mission_type)) = clicked_mission {
+    // Apply actions after UI closures
+    if go_back {
+        next_state.set(GameState::MainMenu);
+    } else if go_research {
+        next_state.set(GameState::Research);
+    } else if let Some((mission_id, mission_type)) = clicked_mission {
         campaign.select_mission(&mission_id);
         match mission_type {
             MissionType::Choice | MissionType::Anomaly => {

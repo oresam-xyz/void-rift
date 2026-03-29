@@ -118,4 +118,5 @@ pub fn cleanup_result(mut commands: Commands, entities: Query<Entity, With<Resul
     for entity in entities.iter() {
         commands.entity(entity).despawn();
     }
+    commands.remove_resource::<MissionResult>();
 }

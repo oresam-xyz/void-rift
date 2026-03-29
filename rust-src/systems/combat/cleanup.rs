@@ -16,5 +16,6 @@ pub fn cleanup_combat(
     commands.remove_resource::<CombatPaused>();
     commands.remove_resource::<RapidFireTimer>();
     commands.remove_resource::<WaveTracker>();
-    commands.remove_resource::<super::waves::MissionResult>();
+    // MissionResult is cleaned up in result::cleanup_result instead,
+    // so the Result screen can read it after combat ends.
 }
