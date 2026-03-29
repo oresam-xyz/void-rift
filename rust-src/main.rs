@@ -76,6 +76,7 @@ fn main() {
         .add_systems(
             Update,
             (
+                systems::combat::pause::pause_toggle_system,
                 systems::combat::movement::player_movement_system,
                 systems::combat::firing::player_fire_system,
                 systems::combat::enemy_ai::enemy_movement_system,

@@ -6,5 +6,6 @@ pub mod collision;
 pub mod enemy_ai;
 pub mod firing;
 pub mod movement;
+pub mod pause;
 pub mod setup;
 pub mod waves;

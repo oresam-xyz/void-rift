@@ -1,4 +1,5 @@
 pub mod helpers;
+pub mod portrait;
 
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
@@ -30,6 +31,7 @@ pub struct TextureHandles {
     pub sector_node_complete: Option<Handle<Image>>,
     pub sector_node_boss: Option<Handle<Image>>,
     pub particle: Option<Handle<Image>>,
+    pub captain_cane_portrait: Option<Handle<Image>>,
     pub generated: bool,
 }
 
@@ -125,6 +127,10 @@ pub fn generate_all_textures(
     // Particle
     let part = generate_particle();
     handles.particle = Some(images.add(image_to_bevy(&part)));
+
+    // Captain Cane portrait
+    let cane = portrait::generate_captain_cane_portrait();
+    handles.captain_cane_portrait = Some(images.add(image_to_bevy(&cane)));
 
     handles.generated = true;
 }

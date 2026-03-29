@@ -4,6 +4,7 @@ use bevy_egui::{egui, EguiContexts};
 use crate::data::missions::get_missions;
 use crate::resources::campaign::CampaignState;
 use crate::states::GameState;
+use crate::textures::TextureHandles;
 
 #[derive(Component)]
 pub struct BriefingEntity;
@@ -12,13 +13,25 @@ pub struct BriefingEntity;
 pub struct BriefingState {
     pub char_index: usize,
     pub elapsed: f32,
+    pub portrait_texture_id: Option<egui::TextureId>,
 }
 
-pub fn setup_briefing(mut commands: Commands) {
+pub fn setup_briefing(
+    mut commands: Commands,
+    mut contexts: EguiContexts,
+    tex: Res<TextureHandles>,
+) {
     commands.spawn((Camera2d, BriefingEntity));
+
+    // Register portrait texture with egui
+    let portrait_id = tex.captain_cane_portrait.as_ref().map(|handle| {
+        contexts.add_image(handle.clone())
+    });
+
     commands.insert_resource(BriefingState {
         char_index: 0,
         elapsed: 0.0,
+        portrait_texture_id: portrait_id,
     });
 }
 
@@ -54,6 +67,8 @@ pub fn briefing_ui(
     let visible_chars = briefing_state.char_index.min(desc.len());
     let visible_text: String = desc.chars().take(visible_chars).collect();
 
+    let portrait_id = briefing_state.portrait_texture_id;
+
     let ctx = contexts.ctx_mut();
 
     egui::Area::new(egui::Id::new("briefing"))
@@ -62,7 +77,7 @@ pub fn briefing_ui(
             ui.set_min_size(egui::vec2(w, h));
 
             ui.vertical_centered(|ui| {
-                ui.add_space(h * 0.15);
+                ui.add_space(h * 0.08);
 
                 // Mission title
                 ui.label(
@@ -81,17 +96,26 @@ pub fn briefing_ui(
                         .family(egui::FontFamily::Monospace),
                 );
 
-                ui.add_space(20.0);
-
-                // Captain portrait placeholder
-                ui.label(
-                    egui::RichText::new("[CPT. CANE]")
-                        .size(12.0)
-                        .color(egui::Color32::from_rgb(155, 48, 255))
-                        .family(egui::FontFamily::Monospace),
-                );
-
                 ui.add_space(15.0);
+
+                // Captain Cane portrait
+                if let Some(tex_id) = portrait_id {
+                    let portrait_frame = egui::Frame::default()
+                        .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgb(155, 48, 255)))
+                        .fill(egui::Color32::from_rgba_unmultiplied(6, 8, 15, 255));
+                    portrait_frame.show(ui, |ui| {
+                        ui.image(egui::load::SizedTexture::new(tex_id, egui::vec2(120.0, 150.0)));
+                    });
+                } else {
+                    ui.label(
+                        egui::RichText::new("[CPT. CANE]")
+                            .size(12.0)
+                            .color(egui::Color32::from_rgb(155, 48, 255))
+                            .family(egui::FontFamily::Monospace),
+                    );
+                }
+
+                ui.add_space(12.0);
 
                 // Description with typewriter effect
                 let frame = egui::Frame::default()
@@ -107,7 +131,7 @@ pub fn briefing_ui(
                     );
                 });
 
-                ui.add_space(20.0);
+                ui.add_space(15.0);
 
                 // Weapon info
                 ui.label(
@@ -117,7 +141,7 @@ pub fn briefing_ui(
                         .family(egui::FontFamily::Monospace),
                 );
 
-                ui.add_space(10.0);
+                ui.add_space(8.0);
 
                 ui.label(
                     egui::RichText::new(format!("WAVES: {}", mission.enemy_waves))
@@ -126,7 +150,7 @@ pub fn briefing_ui(
                         .family(egui::FontFamily::Monospace),
                 );
 
-                ui.add_space(30.0);
+                ui.add_space(25.0);
 
                 // Launch button
                 let launch = ui.add(

@@ -9,7 +9,7 @@ use crate::states::GameState;
 pub fn combat_hud_ui(
     mut contexts: EguiContexts,
     mut next_state: ResMut<NextState<GameState>>,
-    paused: Option<Res<CombatPaused>>,
+    mut paused: Option<ResMut<CombatPaused>>,
     score: Option<Res<CombatScore>>,
     base: Option<Res<BaseDefense>>,
     wave_tracker: Option<Res<WaveTracker>>,
@@ -23,6 +23,7 @@ pub fn combat_hud_ui(
     let ctx = contexts.ctx_mut();
 
     let is_paused = paused.as_ref().map(|p| p.0).unwrap_or(false);
+    let can_unpause = paused.is_some();
     let current_score = score.as_ref().map(|s| s.0).unwrap_or(0);
 
     // Top HUD bar
@@ -200,7 +201,9 @@ pub fn combat_hud_ui(
                         .stroke(egui::Stroke::NONE),
                     );
                     if resume.clicked() {
-                        // Unpause handled by pause system
+                        if let Some(ref mut p) = paused {
+                            p.0 = false;
+                        }
                     }
 
                     ui.add_space(10.0);

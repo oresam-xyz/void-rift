@@ -17,9 +17,10 @@ pub fn wave_system(
     campaign: Res<CampaignState>,
     tex: Res<TextureHandles>,
     mut next_state: ResMut<NextState<GameState>>,
+    score: Option<Res<CombatScore>>,
     enemies: Query<Entity, With<Enemy>>,
 ) {
-    if paused.0 || wave_tracker.mission_complete {
+    if paused.0 {
         return;
     }
 
@@ -30,6 +31,14 @@ pub fn wave_system(
     let alive_count = enemies.iter().count() as u32;
     wave_tracker.enemies_alive = alive_count;
 
+    // Handle victory transition (must come before the early return)
+    if wave_tracker.mission_complete {
+        if wave_tracker.wave_timer.finished() {
+            next_state.set(GameState::Result);
+        }
+        return;
+    }
+
     // If timer fired and no enemies alive, spawn next wave
     if wave_tracker.wave_timer.finished() && alive_count == 0 {
         let mission_id = campaign.current_mission_id.clone().unwrap_or("act1_m1".to_string());
@@ -38,7 +47,6 @@ pub fn wave_system(
         let is_boss = mission.map(|m| m.is_boss).unwrap_or(false);
 
         if is_boss && wave_tracker.current_wave == 0 {
-            // Spawn boss
             spawn_boss(&mut commands, &tex, &mission_id, &time);
             wave_tracker.current_wave = 1;
             wave_tracker.wave_started = true;
@@ -46,25 +54,24 @@ pub fn wave_system(
         }
 
         if wave_tracker.current_wave >= wave_tracker.total_waves {
-            // Victory
+            // Victory!
             wave_tracker.mission_complete = true;
 
             let scrap_reward = mission.map(|m| m.scrap_reward).unwrap_or(0);
             let data_core_reward = mission.map(|m| m.data_core_reward).unwrap_or(0);
             let story_beat = mission.and_then(|m| m.story_beat.map(|s| s.to_string()));
+            let current_score = score.as_ref().map(|s| s.0).unwrap_or(0);
 
-            // Store result data in campaign for the result screen
             commands.insert_resource(MissionResult {
                 mission_id,
-                score: 0, // Will be filled by score tracking
+                score: current_score,
                 scrap_earned: scrap_reward,
                 data_cores_earned: data_core_reward,
                 story_beat,
             });
 
-            // Delay transition a bit
+            // Delay transition
             wave_tracker.wave_timer = Timer::from_seconds(1.2, TimerMode::Once);
-            // The result transition will happen when this timer fires again
             return;
         }
 
@@ -73,11 +80,6 @@ pub fn wave_system(
         wave_tracker.current_wave += 1;
         wave_tracker.wave_started = true;
         wave_tracker.wave_timer = Timer::from_seconds(0.8, TimerMode::Once);
-    }
-
-    // Check for result transition
-    if wave_tracker.mission_complete && wave_tracker.wave_timer.finished() {
-        next_state.set(GameState::Result);
     }
 }
 
@@ -99,13 +101,11 @@ fn spawn_wave(
 ) {
     let mut rng = rand::thread_rng();
 
-    // Determine enemies based on wave index
     let scout_count = 3 + wave_idx;
     let gunship_count = if wave_idx >= 2 { 1 + wave_idx / 3 } else { 0 };
 
     let spawn_time = time.elapsed_secs();
 
-    // Spawn scouts
     if let Some(img) = &tex.enemy_scout {
         for i in 0..scout_count {
             let x = -200.0 + (i as f32) * 100.0;
@@ -138,7 +138,6 @@ fn spawn_wave(
         }
     }
 
-    // Spawn gunships
     if let Some(img) = &tex.enemy_gunship {
         for i in 0..gunship_count {
             let x = -100.0 + (i as f32) * 200.0;
