@@ -160,7 +160,7 @@ pub fn resolve_weapon_config(
     weapon
 }
 
-pub fn compute_shield_hp(research_unlocked: &[String]) -> f32 {
+pub fn compute_shield_hp(research_unlocked: &[String], equipped_shield: Option<&str>) -> f32 {
     let mut hp = 100.0_f32;
     for node_id in research_unlocked {
         match node_id.as_str() {
@@ -169,10 +169,15 @@ pub fn compute_shield_hp(research_unlocked: &[String]) -> f32 {
             _ => {}
         }
     }
+    if let Some(shield_id) = equipped_shield {
+        if let Some(module) = super::equipment::find_module(shield_id) {
+            hp += module.stat_value;
+        }
+    }
     hp
 }
 
-pub fn compute_player_speed(research_unlocked: &[String]) -> f32 {
+pub fn compute_player_speed(research_unlocked: &[String], equipped_engine: Option<&str>) -> f32 {
     let mut speed = 200.0_f32;
     let mut mult = 1.0_f32;
     for node_id in research_unlocked {
@@ -182,17 +187,29 @@ pub fn compute_player_speed(research_unlocked: &[String]) -> f32 {
             _ => {}
         }
     }
+    if let Some(engine_id) = equipped_engine {
+        if let Some(module) = super::equipment::find_module(engine_id) {
+            mult *= 1.0 + module.stat_value;
+        }
+    }
     speed *= mult;
     speed
 }
 
-pub fn compute_bomb_count(research_unlocked: &[String]) -> u32 {
+pub fn compute_bomb_count(research_unlocked: &[String], equipped_special: Option<&str>) -> u32 {
     let mut count = 2_u32;
     for node_id in research_unlocked {
         match node_id.as_str() {
             "s_bomb_1" => count += 1,
             "s_bomb_2" => count += 2,
             _ => {}
+        }
+    }
+    if let Some(special_id) = equipped_special {
+        if let Some(module) = super::equipment::find_module(special_id) {
+            if special_id == "special_bombbay" {
+                count += module.stat_value as u32;
+            }
         }
     }
     count

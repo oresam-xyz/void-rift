@@ -28,9 +28,9 @@ pub fn setup_combat(
     ));
 
     // Player ship
-    let shield_hp = weapons::compute_shield_hp(research);
-    let speed = weapons::compute_player_speed(research);
-    let bomb_count = weapons::compute_bomb_count(research);
+    let shield_hp = weapons::compute_shield_hp(research, campaign.equipped_shield.as_deref());
+    let speed = weapons::compute_player_speed(research, campaign.equipped_engine.as_deref());
+    let bomb_count = weapons::compute_bomb_count(research, campaign.equipped_special.as_deref());
 
     if let (Some(img), Some(layout)) = (&tex.player_ship, &tex.player_ship_layout) {
         commands.spawn((

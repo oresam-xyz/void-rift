@@ -138,7 +138,10 @@ pub fn research_ui(
 
                 ui.add_space(15.0);
 
-                // Research nodes — no scroll area
+                // Research nodes with hidden scrollbar
+                egui::ScrollArea::vertical()
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .show(ui, |ui| {
                 for node in &filtered {
                     let is_unlocked = campaign.research_unlocked.contains(&node.id.to_string());
                     let prereqs_met = node.requires.iter().all(|r| {
@@ -240,6 +243,7 @@ pub fn research_ui(
 
                     ui.add_space(5.0);
                 }
+                }); // end ScrollArea
             });
         });
 

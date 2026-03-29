@@ -35,6 +35,9 @@ pub struct CampaignState {
     pub research_unlocked: Vec<String>,
     pub inventory: Vec<WeaponItem>,
     pub equipped_weapon_id: String,
+    pub equipped_shield: Option<String>,
+    pub equipped_engine: Option<String>,
+    pub equipped_special: Option<String>,
     pub scrap: u32,
     pub data_cores: u32,
     // Non-serialized transient state
@@ -65,6 +68,9 @@ impl Default for CampaignState {
                 weapon_type: "pulse".to_string(),
             }],
             equipped_weapon_id: "pulse_cannon".to_string(),
+            equipped_shield: None,
+            equipped_engine: None,
+            equipped_special: None,
             scrap: 0,
             data_cores: 0,
             current_dialogue_id: None,
@@ -144,6 +150,36 @@ impl CampaignState {
             "collective" => self.faction_rep.collective,
             "silence" => self.faction_rep.silence,
             _ => 0,
+        }
+    }
+
+    pub fn equip_slot(&mut self, slot: crate::data::equipment::EquipmentSlot, module_id: &str) {
+        use crate::data::equipment::EquipmentSlot;
+        match slot {
+            EquipmentSlot::Weapon => self.equipped_weapon_id = module_id.to_string(),
+            EquipmentSlot::Shield => self.equipped_shield = Some(module_id.to_string()),
+            EquipmentSlot::Engine => self.equipped_engine = Some(module_id.to_string()),
+            EquipmentSlot::Special => self.equipped_special = Some(module_id.to_string()),
+        }
+    }
+
+    pub fn unequip_slot(&mut self, slot: crate::data::equipment::EquipmentSlot) {
+        use crate::data::equipment::EquipmentSlot;
+        match slot {
+            EquipmentSlot::Weapon => {} // always need a weapon
+            EquipmentSlot::Shield => self.equipped_shield = None,
+            EquipmentSlot::Engine => self.equipped_engine = None,
+            EquipmentSlot::Special => self.equipped_special = None,
+        }
+    }
+
+    pub fn get_equipped(&self, slot: crate::data::equipment::EquipmentSlot) -> Option<&str> {
+        use crate::data::equipment::EquipmentSlot;
+        match slot {
+            EquipmentSlot::Weapon => Some(&self.equipped_weapon_id),
+            EquipmentSlot::Shield => self.equipped_shield.as_deref(),
+            EquipmentSlot::Engine => self.equipped_engine.as_deref(),
+            EquipmentSlot::Special => self.equipped_special.as_deref(),
         }
     }
 }
