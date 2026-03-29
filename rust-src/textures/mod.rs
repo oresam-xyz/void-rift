@@ -1,5 +1,6 @@
 pub mod helpers;
 pub mod portrait;
+pub mod ships;
 
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
@@ -32,6 +33,12 @@ pub struct TextureHandles {
     pub sector_node_boss: Option<Handle<Image>>,
     pub particle: Option<Handle<Image>>,
     pub captain_cane_portrait: Option<Handle<Image>>,
+    pub ship_falcon: Option<Handle<Image>>,
+    pub ship_falcon_layout: Option<Handle<TextureAtlasLayout>>,
+    pub ship_raptor: Option<Handle<Image>>,
+    pub ship_raptor_layout: Option<Handle<TextureAtlasLayout>>,
+    pub ship_void_wraith: Option<Handle<Image>>,
+    pub ship_void_wraith_layout: Option<Handle<TextureAtlasLayout>>,
     pub generated: bool,
 }
 
@@ -131,6 +138,27 @@ pub fn generate_all_textures(
     // Captain Cane portrait
     let cane = portrait::generate_captain_cane_portrait();
     handles.captain_cane_portrait = Some(images.add(image_to_bevy(&cane)));
+
+    // Ship variants (Sparrow uses player_ship texture)
+    let ship_layout_fn = || {
+        let mut layout = TextureAtlasLayout::new_empty(UVec2::new(128, 32));
+        for i in 0..4 {
+            layout.add_texture(URect::new(i * 32, 0, (i + 1) * 32, 32));
+        }
+        layout
+    };
+
+    let falcon = ships::generate_falcon();
+    handles.ship_falcon = Some(images.add(image_to_bevy(&falcon)));
+    handles.ship_falcon_layout = Some(layouts.add(ship_layout_fn()));
+
+    let raptor = ships::generate_raptor();
+    handles.ship_raptor = Some(images.add(image_to_bevy(&raptor)));
+    handles.ship_raptor_layout = Some(layouts.add(ship_layout_fn()));
+
+    let void_wraith = ships::generate_void_wraith();
+    handles.ship_void_wraith = Some(images.add(image_to_bevy(&void_wraith)));
+    handles.ship_void_wraith_layout = Some(layouts.add(ship_layout_fn()));
 
     handles.generated = true;
 }

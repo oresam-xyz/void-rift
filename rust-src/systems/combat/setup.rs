@@ -28,11 +28,24 @@ pub fn setup_combat(
     ));
 
     // Player ship
-    let shield_hp = weapons::compute_shield_hp(research, campaign.equipped_shield.as_deref());
-    let speed = weapons::compute_player_speed(research, campaign.equipped_engine.as_deref());
+    // Get ship buffs
+    let ship = crate::data::ships::find_ship(&campaign.equipped_ship);
+    let ship_shield_bonus = ship.as_ref().map(|s| s.shield_bonus).unwrap_or(0.0);
+    let ship_speed_mult = ship.as_ref().map(|s| s.speed_mult).unwrap_or(1.0);
+
+    let shield_hp = weapons::compute_shield_hp(research, campaign.equipped_shield.as_deref()) + ship_shield_bonus;
+    let speed = weapons::compute_player_speed(research, campaign.equipped_engine.as_deref()) * ship_speed_mult;
     let bomb_count = weapons::compute_bomb_count(research, campaign.equipped_special.as_deref());
 
-    if let (Some(img), Some(layout)) = (&tex.player_ship, &tex.player_ship_layout) {
+    // Select ship texture based on equipped ship
+    let (ship_img, ship_layout) = match campaign.equipped_ship.as_str() {
+        "falcon" => (&tex.ship_falcon, &tex.ship_falcon_layout),
+        "raptor" => (&tex.ship_raptor, &tex.ship_raptor_layout),
+        "void_wraith" => (&tex.ship_void_wraith, &tex.ship_void_wraith_layout),
+        _ => (&tex.player_ship, &tex.player_ship_layout), // sparrow = default
+    };
+
+    if let (Some(img), Some(layout)) = (ship_img, ship_layout) {
         commands.spawn((
             Sprite {
                 image: img.clone(),

@@ -41,9 +41,16 @@ pub fn player_fire_system(
         return;
     }
 
-    // Get weapon config
+    // Get weapon config with ship buffs
     let weapon_id = WeaponId::from_str(&campaign.equipped_weapon_id).unwrap_or(WeaponId::PulseCannon);
-    let config = weapons::resolve_weapon_config(weapon_id, &campaign.research_unlocked, rapid_fire.active);
+    let mut config = weapons::resolve_weapon_config(weapon_id, &campaign.research_unlocked, rapid_fire.active);
+
+    // Apply ship passive buffs
+    if let Some(ship) = crate::data::ships::find_ship(&campaign.equipped_ship) {
+        config.fire_rate *= ship.fire_rate_mult;
+        config.damage *= ship.damage_mult;
+        config.cooldown = 1000.0 / config.fire_rate;
+    }
 
     // Reset cooldown
     cooldown.timer = Timer::from_seconds(config.cooldown / 1000.0, TimerMode::Once);

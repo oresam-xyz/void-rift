@@ -170,5 +170,96 @@ pub fn get_research_nodes() -> Vec<ResearchNode> {
             faction_gate: Some("silence"), faction_rep_required: Some(10),
             effect: ResearchEffect::Unlock { unlock: "silence_nodes" },
         },
+
+        // ─── EQUIPMENT UNLOCKS (Ship Branch) ─────────────────────
+        // Shields
+        ResearchNode {
+            id: "s_shield_basic", name: "Shield Generator", branch: ResearchBranch::Ship,
+            description: "Unlocks the Basic Shield module for your ship.",
+            cost_scrap: 40, cost_data_cores: 0, requires: &[],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "shield_basic" },
+        },
+        ResearchNode {
+            id: "s_shield_reinforced", name: "Reinforced Barrier", branch: ResearchBranch::Ship,
+            description: "Unlocks the Reinforced Shield. Layered composite barrier.",
+            cost_scrap: 80, cost_data_cores: 1, requires: &["s_shield_basic"],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "shield_reinforced" },
+        },
+        ResearchNode {
+            id: "s_shield_phase", name: "Phase Barrier", branch: ResearchBranch::Ship,
+            description: "Unlocks the Phase Shield. Requires Silence affinity.",
+            cost_scrap: 120, cost_data_cores: 3, requires: &["s_shield_reinforced"],
+            faction_gate: Some("silence"), faction_rep_required: Some(15),
+            effect: ResearchEffect::Unlock { unlock: "shield_phase" },
+        },
+        // Engines
+        ResearchNode {
+            id: "s_engine_standard", name: "Thruster Module", branch: ResearchBranch::Ship,
+            description: "Unlocks the Standard Thruster engine module.",
+            cost_scrap: 35, cost_data_cores: 0, requires: &[],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "engine_standard" },
+        },
+        ResearchNode {
+            id: "s_engine_ion", name: "Ion Propulsion", branch: ResearchBranch::Ship,
+            description: "Unlocks the Ion Drive. Efficient sustained speed.",
+            cost_scrap: 75, cost_data_cores: 1, requires: &["s_engine_standard"],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "engine_ion" },
+        },
+        ResearchNode {
+            id: "s_engine_void", name: "Void Propulsion", branch: ResearchBranch::Ship,
+            description: "Unlocks the Void Skipper. Rift-tech engine.",
+            cost_scrap: 110, cost_data_cores: 3, requires: &["s_engine_ion"],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "engine_void" },
+        },
+        // Specials
+        ResearchNode {
+            id: "s_special_autorepair", name: "Nano-Repair System", branch: ResearchBranch::Ship,
+            description: "Unlocks Auto-Repair module. Nanobots restore shields.",
+            cost_scrap: 50, cost_data_cores: 1, requires: &[],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "special_autorepair" },
+        },
+        ResearchNode {
+            id: "s_special_bombbay", name: "Ordnance Bay", branch: ResearchBranch::Ship,
+            description: "Unlocks Bomb Bay Extension. More bombs per mission.",
+            cost_scrap: 60, cost_data_cores: 1, requires: &["s_bomb_1"],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "special_bombbay" },
+        },
+        ResearchNode {
+            id: "s_special_scrapmagnet", name: "EM Collector", branch: ResearchBranch::Ship,
+            description: "Unlocks Scrap Magnet. Increases salvage yield.",
+            cost_scrap: 45, cost_data_cores: 1, requires: &["i_salvage"],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "special_scrapmagnet" },
+        },
+
+        // ─── SHIP UNLOCKS ────────────────────────────────────────
+        ResearchNode {
+            id: "s_ship_falcon", name: "Falcon Refit", branch: ResearchBranch::Ship,
+            description: "Unlocks the Falcon interceptor. Improved fire rate and shields.",
+            cost_scrap: 100, cost_data_cores: 2, requires: &["s_shield_basic", "s_engine_standard"],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "ship_falcon" },
+        },
+        ResearchNode {
+            id: "s_ship_raptor", name: "Raptor Frame", branch: ResearchBranch::Ship,
+            description: "Unlocks the Raptor assault ship. Heavy armor and firepower.",
+            cost_scrap: 200, cost_data_cores: 4, requires: &["s_ship_falcon"],
+            faction_gate: None, faction_rep_required: None,
+            effect: ResearchEffect::Unlock { unlock: "ship_raptor" },
+        },
+        ResearchNode {
+            id: "s_ship_voidwraith", name: "Void Wraith Project", branch: ResearchBranch::Ship,
+            description: "Unlocks the Void Wraith. Rift-tech prototype. Requires Silence affinity.",
+            cost_scrap: 300, cost_data_cores: 6, requires: &["s_ship_raptor", "i_silence_scanner"],
+            faction_gate: Some("silence"), faction_rep_required: Some(20),
+            effect: ResearchEffect::Unlock { unlock: "ship_voidwraith" },
+        },
     ]
 }

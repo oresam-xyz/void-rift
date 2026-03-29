@@ -38,6 +38,7 @@ pub struct CampaignState {
     pub equipped_shield: Option<String>,
     pub equipped_engine: Option<String>,
     pub equipped_special: Option<String>,
+    pub equipped_ship: String,
     pub scrap: u32,
     pub data_cores: u32,
     // Non-serialized transient state
@@ -71,6 +72,7 @@ impl Default for CampaignState {
             equipped_shield: None,
             equipped_engine: None,
             equipped_special: None,
+            equipped_ship: "sparrow".to_string(),
             scrap: 0,
             data_cores: 0,
             current_dialogue_id: None,
