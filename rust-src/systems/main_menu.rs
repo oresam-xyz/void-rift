@@ -2,22 +2,44 @@ use bevy::prelude::*;
 use bevy_egui::{egui, EguiContexts};
 
 use crate::resources::campaign::CampaignState;
+use crate::resources::save::{self, SaveSlots, MAX_SAVE_SLOTS};
 use crate::states::GameState;
 
 #[derive(Component)]
 pub struct MainMenuEntity;
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum MenuMode {
+    Main,
+    NewGameSlots,
+    ContinueSlots,
+    ConfirmOverwrite(usize),
+}
+
+#[derive(Resource)]
+pub struct MainMenuState {
+    mode: MenuMode,
+}
+
+impl Default for MainMenuState {
+    fn default() -> Self {
+        Self { mode: MenuMode::Main }
+    }
+}
+
 pub fn setup_main_menu(mut commands: Commands) {
-    commands.spawn((
-        Camera2d,
-        MainMenuEntity,
-    ));
+    commands.spawn((Camera2d, MainMenuEntity));
+    commands.insert_resource(MainMenuState::default());
+    // Refresh save slots whenever we enter the menu
+    commands.insert_resource(save::scan_save_slots());
 }
 
 pub fn main_menu_ui(
     mut contexts: EguiContexts,
     mut next_state: ResMut<NextState<GameState>>,
     mut campaign: ResMut<CampaignState>,
+    mut menu_state: ResMut<MainMenuState>,
+    save_slots: Option<Res<SaveSlots>>,
     windows: Query<&Window>,
 ) {
     let window = windows.single().unwrap();
@@ -26,11 +48,12 @@ pub fn main_menu_ui(
 
     let ctx = contexts.ctx_mut();
 
-    // Configure style
     let mut style = (*ctx.style()).clone();
     style.visuals.panel_fill = egui::Color32::TRANSPARENT;
     style.visuals.window_fill = egui::Color32::TRANSPARENT;
     ctx.set_style(style);
+
+    let has_saves = save_slots.as_ref().map(|s| s.has_any_saves()).unwrap_or(false);
 
     egui::Area::new(egui::Id::new("main_menu"))
         .fixed_pos(egui::pos2(0.0, 0.0))
@@ -48,9 +71,7 @@ pub fn main_menu_ui(
                         .strong()
                         .family(egui::FontFamily::Monospace),
                 );
-
                 ui.add_space(10.0);
-
                 ui.label(
                     egui::RichText::new("A BULLET HELL ODYSSEY")
                         .size(12.0)
@@ -58,49 +79,111 @@ pub fn main_menu_ui(
                         .family(egui::FontFamily::Monospace),
                 );
 
-                ui.add_space(h * 0.12);
+                ui.add_space(h * 0.1);
 
-                // New Game button
-                let new_game = ui.add(
-                    egui::Button::new(
-                        egui::RichText::new("> NEW GAME")
-                            .size(20.0)
-                            .color(egui::Color32::from_rgb(155, 48, 255))
-                            .family(egui::FontFamily::Monospace),
-                    )
-                    .fill(egui::Color32::TRANSPARENT)
-                    .stroke(egui::Stroke::NONE),
-                );
-                if new_game.hovered() {
-                    ui.ctx().output_mut(|o| o.cursor_icon = egui::CursorIcon::PointingHand);
-                }
-                if new_game.clicked() {
-                    campaign.new_game();
-                    next_state.set(GameState::SectorMap);
-                }
+                match menu_state.mode {
+                    MenuMode::Main => {
+                        // New Game — always available
+                        if menu_btn(ui, "> NEW GAME", [155, 48, 255]) {
+                            menu_state.mode = MenuMode::NewGameSlots;
+                        }
+                        ui.add_space(10.0);
 
-                ui.add_space(10.0);
-
-                // Continue button (only if save exists)
-                if campaign.started {
-                    let cont = ui.add(
-                        egui::Button::new(
-                            egui::RichText::new("> CONTINUE")
-                                .size(20.0)
-                                .color(egui::Color32::from_rgb(155, 48, 255))
-                                .family(egui::FontFamily::Monospace),
-                        )
-                        .fill(egui::Color32::TRANSPARENT)
-                        .stroke(egui::Stroke::NONE),
-                    );
-                    if cont.clicked() {
-                        next_state.set(GameState::SectorMap);
+                        // Continue — only if saves exist
+                        if has_saves {
+                            if menu_btn(ui, "> CONTINUE", [155, 48, 255]) {
+                                menu_state.mode = MenuMode::ContinueSlots;
+                            }
+                            ui.add_space(10.0);
+                        }
                     }
-                    ui.add_space(10.0);
+
+                    MenuMode::NewGameSlots => {
+                        ui.label(rt("SELECT SAVE SLOT", 16.0, [0, 255, 255]));
+                        ui.add_space(15.0);
+
+                        if let Some(ref slots) = save_slots {
+                            for info in &slots.slots {
+                                let label = if info.occupied {
+                                    format!(
+                                        "SLOT {} — Act {} | {} scrap | {} missions",
+                                        info.slot, info.act, info.scrap, info.completed_count
+                                    )
+                                } else {
+                                    format!("SLOT {} — [ EMPTY ]", info.slot)
+                                };
+
+                                let color = if info.occupied { [255, 170, 0] } else { [57, 255, 20] };
+                                if menu_btn(ui, &format!("> {}", label), color) {
+                                    if info.occupied {
+                                        menu_state.mode = MenuMode::ConfirmOverwrite(info.slot);
+                                    } else {
+                                        start_new_game(&mut campaign, &mut next_state, info.slot);
+                                    }
+                                }
+                                ui.add_space(6.0);
+                            }
+                        }
+
+                        ui.add_space(10.0);
+                        if menu_btn(ui, "< BACK", [113, 128, 150]) {
+                            menu_state.mode = MenuMode::Main;
+                        }
+                    }
+
+                    MenuMode::ConfirmOverwrite(slot) => {
+                        ui.label(rt(
+                            &format!("OVERWRITE SLOT {}?", slot),
+                            18.0,
+                            [255, 45, 85],
+                        ));
+                        ui.add_space(5.0);
+                        ui.label(rt("This will erase the existing save.", 12.0, [200, 200, 200]));
+                        ui.add_space(20.0);
+
+                        if menu_btn(ui, "> CONFIRM", [255, 45, 85]) {
+                            start_new_game(&mut campaign, &mut next_state, slot);
+                        }
+                        ui.add_space(10.0);
+                        if menu_btn(ui, "< CANCEL", [113, 128, 150]) {
+                            menu_state.mode = MenuMode::NewGameSlots;
+                        }
+                    }
+
+                    MenuMode::ContinueSlots => {
+                        ui.label(rt("SELECT SAVE TO LOAD", 16.0, [0, 255, 255]));
+                        ui.add_space(15.0);
+
+                        if let Some(ref slots) = save_slots {
+                            for info in &slots.slots {
+                                if !info.occupied {
+                                    continue;
+                                }
+                                let label = format!(
+                                    "SLOT {} — Act {} | {} scrap | {} missions | {}",
+                                    info.slot, info.act, info.scrap, info.completed_count,
+                                    info.equipped_ship.to_uppercase()
+                                );
+
+                                if menu_btn(ui, &format!("> {}", label), [0, 255, 255]) {
+                                    if let Some(loaded) = save::load_from_slot(info.slot) {
+                                        *campaign = loaded;
+                                        next_state.set(GameState::SectorMap);
+                                    }
+                                }
+                                ui.add_space(6.0);
+                            }
+                        }
+
+                        ui.add_space(10.0);
+                        if menu_btn(ui, "< BACK", [113, 128, 150]) {
+                            menu_state.mode = MenuMode::Main;
+                        }
+                    }
                 }
 
-                // Version tag at bottom
-                ui.add_space(h * 0.2);
+                // Version tag
+                ui.add_space(h * 0.1);
                 ui.label(
                     egui::RichText::new("v0.1.0-prototype")
                         .size(10.0)
@@ -111,8 +194,41 @@ pub fn main_menu_ui(
         });
 }
 
+fn start_new_game(
+    campaign: &mut ResMut<CampaignState>,
+    next_state: &mut ResMut<NextState<GameState>>,
+    slot: usize,
+) {
+    campaign.new_game();
+    campaign.active_save_slot = Some(slot);
+    save::save_to_slot(slot, campaign);
+    next_state.set(GameState::SectorMap);
+}
+
+fn menu_btn(ui: &mut egui::Ui, label: &str, color: [u8; 3]) -> bool {
+    let btn = ui.add(
+        egui::Button::new(
+            egui::RichText::new(label)
+                .size(20.0)
+                .color(egui::Color32::from_rgb(color[0], color[1], color[2]))
+                .family(egui::FontFamily::Monospace),
+        )
+        .fill(egui::Color32::TRANSPARENT)
+        .stroke(egui::Stroke::NONE),
+    );
+    btn.clicked()
+}
+
+fn rt(text: &str, size: f32, color: [u8; 3]) -> egui::RichText {
+    egui::RichText::new(text)
+        .size(size)
+        .color(egui::Color32::from_rgb(color[0], color[1], color[2]))
+        .family(egui::FontFamily::Monospace)
+}
+
 pub fn cleanup_main_menu(mut commands: Commands, entities: Query<Entity, With<MainMenuEntity>>) {
     for entity in entities.iter() {
         commands.entity(entity).despawn();
     }
+    commands.remove_resource::<MainMenuState>();
 }

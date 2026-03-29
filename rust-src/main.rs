@@ -137,8 +137,8 @@ fn main() {
             systems::parallax::parallax_system
                 .run_if(in_state(states::GameState::Combat).or(in_state(states::GameState::SectorMap))),
         )
-        // Save system
-        .add_systems(Update, resources::save::auto_save_system)
+        // Save system (runs in Last schedule to catch all changes)
+        .add_systems(Last, resources::save::auto_save_system)
         // Load save on startup
         .add_systems(Startup, resources::save::load_on_startup)
         .run();

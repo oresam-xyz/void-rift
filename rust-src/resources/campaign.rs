@@ -52,6 +52,8 @@ pub struct CampaignState {
     pub last_mission_data_cores: u32,
     #[serde(skip)]
     pub last_story_beat: Option<String>,
+    #[serde(skip)]
+    pub active_save_slot: Option<usize>,
 }
 
 impl Default for CampaignState {
@@ -80,6 +82,7 @@ impl Default for CampaignState {
             last_mission_scrap: 0,
             last_mission_data_cores: 0,
             last_story_beat: None,
+            active_save_slot: None,
         }
     }
 }
