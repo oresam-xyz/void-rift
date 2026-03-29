@@ -1,14 +1,16 @@
 use bevy::prelude::*;
 
-use crate::components::combat::{CombatEntity, CombatPaused};
+use crate::components::combat::CombatPaused;
 use crate::components::enemy::*;
+use crate::resources::settings::SettingsState;
 
 pub fn enemy_movement_system(
     time: Res<Time>,
     paused: Res<CombatPaused>,
+    settings: Res<SettingsState>,
     mut query: Query<
         (&mut Transform, &MovementPattern, &EnemySpawnTime),
-        (With<Enemy>, With<CombatEntity>),
+        With<Enemy>,
     >,
 ) {
     if paused.0 {
@@ -19,7 +21,7 @@ pub fn enemy_movement_system(
 
     for (mut transform, pattern, spawn_time) in query.iter_mut() {
         let elapsed = time.elapsed_secs() - spawn_time.0;
-        let speed = 60.0_f32;
+        let speed = 90.0_f32 * settings.difficulty.speed_mult();
         let t = elapsed;
 
         let (vx, vy) = match pattern {

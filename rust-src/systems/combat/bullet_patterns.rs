@@ -14,6 +14,7 @@ pub fn enemy_fire_system(
     mut commands: Commands,
     time: Res<Time>,
     paused: Res<CombatPaused>,
+    settings: Res<crate::resources::settings::SettingsState>,
     tex: Res<TextureHandles>,
     player_query: Query<&Transform, With<Player>>,
     mut enemies: Query<(&Transform, &mut EnemyFireTimer), (With<Enemy>, Without<Boss>)>,
@@ -31,12 +32,20 @@ pub fn enemy_fire_system(
         return;
     };
 
+    let bullet_count = match settings.difficulty {
+        crate::resources::settings::Difficulty::Easy => 1,
+        crate::resources::settings::Difficulty::Normal => 2,
+        crate::resources::settings::Difficulty::Hard => 3,
+        crate::resources::settings::Difficulty::Nightmare => 4,
+    };
+    let spread = if bullet_count > 1 { 15.0 } else { 0.0 };
+
     for (enemy_tf, mut fire_timer) in enemies.iter_mut() {
         fire_timer.timer.tick(time.delta());
 
         if fire_timer.timer.just_finished() {
             let origin = enemy_tf.translation.truncate();
-            fire_aimed(&mut commands, bullet_img, &tex, origin, player_pos, 1, 160.0, 0.0, 12.0, false);
+            fire_aimed(&mut commands, bullet_img, &tex, origin, player_pos, bullet_count, 180.0, spread, 12.0, false);
         }
     }
 }

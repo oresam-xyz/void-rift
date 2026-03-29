@@ -2,7 +2,8 @@ use bevy::prelude::*;
 use bevy_egui::{egui, EguiContexts};
 
 use crate::resources::campaign::CampaignState;
-use crate::resources::save::{self, SaveSlots, MAX_SAVE_SLOTS};
+use crate::resources::save::{self, SaveSlots};
+use crate::resources::settings::{Difficulty, SettingsState};
 use crate::states::GameState;
 
 #[derive(Component)]
@@ -38,6 +39,7 @@ pub fn main_menu_ui(
     mut contexts: EguiContexts,
     mut next_state: ResMut<NextState<GameState>>,
     mut campaign: ResMut<CampaignState>,
+    mut settings: ResMut<SettingsState>,
     mut menu_state: ResMut<MainMenuState>,
     save_slots: Option<Res<SaveSlots>>,
     windows: Query<&Window>,
@@ -83,6 +85,34 @@ pub fn main_menu_ui(
 
                 match menu_state.mode {
                     MenuMode::Main => {
+                        // Difficulty selector
+                        ui.horizontal(|ui| {
+                            ui.label(rt("DIFFICULTY:", 12.0, [113, 128, 150]));
+                            ui.add_space(8.0);
+                            let difficulties = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard, Difficulty::Nightmare];
+                            let diff_colors: [[u8; 3]; 4] = [[57, 255, 20], [0, 255, 255], [255, 170, 0], [255, 45, 85]];
+                            for (diff, color) in difficulties.iter().zip(diff_colors.iter()) {
+                                let is_active = settings.difficulty == *diff;
+                                let tc = if is_active { *color } else { [74, 85, 104] };
+                                let b = ui.add(
+                                    egui::Button::new(rt(diff.label(), 12.0, tc))
+                                        .fill(if is_active {
+                                            egui::Color32::from_rgba_unmultiplied(20, 20, 40, 200)
+                                        } else {
+                                            egui::Color32::TRANSPARENT
+                                        })
+                                        .stroke(if is_active {
+                                            egui::Stroke::new(1.0, egui::Color32::from_rgb(color[0], color[1], color[2]))
+                                        } else {
+                                            egui::Stroke::NONE
+                                        }),
+                                );
+                                if b.clicked() { settings.difficulty = *diff; }
+                            }
+                        });
+
+                        ui.add_space(20.0);
+
                         // New Game — always available
                         if menu_btn(ui, "> NEW GAME", [155, 48, 255]) {
                             menu_state.mode = MenuMode::NewGameSlots;

@@ -67,6 +67,9 @@ pub fn setup_combat(
                 max: bomb_count,
             },
             PlayerAlive(true),
+            Invincible {
+                timer: Timer::from_seconds(0.0, TimerMode::Once),
+            },
             FireCooldown {
                 timer: Timer::from_seconds(0.25, TimerMode::Once),
             },

@@ -73,24 +73,18 @@ fn main() {
             OnEnter(states::GameState::Combat),
             systems::combat::setup::setup_combat,
         )
-        .add_systems(
-            Update,
-            (
-                systems::combat::pause::pause_toggle_system,
-                systems::combat::movement::player_movement_system,
-                systems::combat::firing::player_fire_system,
-                systems::combat::enemy_ai::enemy_movement_system,
-                systems::combat::bullet_update::bullet_update_system,
-                systems::combat::waves::wave_system,
-                systems::combat::collision::collision_system,
-                systems::combat::base_defense::base_defense_system,
-                systems::combat::bullet_patterns::enemy_fire_system,
-                systems::combat::bullet_patterns::boss_fire_system,
-                systems::combat::boss_phase::boss_phase_system,
-                systems::combat::autorepair::autorepair_system,
-            )
-                .run_if(in_state(states::GameState::Combat)),
-        )
+        .add_systems(Update, systems::combat::pause::pause_toggle_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::movement::player_movement_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::firing::player_fire_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::enemy_ai::enemy_movement_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::bullet_update::bullet_update_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::waves::wave_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::collision::collision_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::base_defense::base_defense_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::bullet_patterns::enemy_fire_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::bullet_patterns::boss_fire_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::boss_phase::boss_phase_system.run_if(in_state(states::GameState::Combat)))
+        .add_systems(Update, systems::combat::autorepair::autorepair_system.run_if(in_state(states::GameState::Combat)))
         .add_systems(
             Update,
             ui::combat_hud::combat_hud_ui.run_if(in_state(states::GameState::Combat)),

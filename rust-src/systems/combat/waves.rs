@@ -14,6 +14,7 @@ pub fn wave_system(
     time: Res<Time>,
     mut wave_tracker: ResMut<WaveTracker>,
     paused: Res<CombatPaused>,
+    settings: Res<crate::resources::settings::SettingsState>,
     campaign: Res<CampaignState>,
     tex: Res<TextureHandles>,
     mut next_state: ResMut<NextState<GameState>>,
@@ -78,7 +79,7 @@ pub fn wave_system(
         }
 
         // Spawn next wave
-        spawn_wave(&mut commands, &tex, wave_tracker.current_wave, wave_tracker.total_waves, &time);
+        spawn_wave(&mut commands, &tex, wave_tracker.current_wave, wave_tracker.total_waves, &time, &settings.difficulty);
         wave_tracker.current_wave += 1;
         wave_tracker.wave_started = true;
         wave_tracker.wave_timer = Timer::from_seconds(0.8, TimerMode::Once);
@@ -100,17 +101,36 @@ fn spawn_wave(
     wave_idx: usize,
     total_waves: usize,
     time: &Time,
+    difficulty: &crate::resources::settings::Difficulty,
 ) {
     let mut rng = rand::thread_rng();
     let spawn_time = time.elapsed_secs();
+
+    let hp_mult = difficulty.hp_mult();
+    let fire_mult = difficulty.fire_rate_mult();
+    let extra = difficulty.extra_enemies();
 
     // Use hardcoded wave data
     let wave_defs = crate::data::waves::get_waves(total_waves as u32);
     let wave_def = wave_defs.get(wave_idx);
 
     if let Some(wave) = wave_def {
-        let enemy_count = wave.enemies.len();
-        for (i, entry) in wave.enemies.iter().enumerate() {
+        // Base enemies + extra scouts based on difficulty
+        let mut all_enemies: Vec<_> = wave.enemies.clone();
+        for _ in 0..extra {
+            all_enemies.push(crate::data::waves::EnemyWaveEntry {
+                enemy_type: "scout",
+                hp: 25.0 + (wave_idx as f32) * 5.0,
+                speed: 80.0,
+                pattern: if rng.gen::<bool>() { MovementPattern::SineWave } else { MovementPattern::DriftDown },
+                scrap: 5,
+                drop_chance: 0.1,
+                drop_type: None,
+            });
+        }
+
+        let enemy_count = all_enemies.len();
+        for (i, entry) in all_enemies.iter().enumerate() {
             let img = match entry.enemy_type {
                 "gunship" => &tex.enemy_gunship,
                 _ => &tex.enemy_scout,
@@ -124,6 +144,10 @@ fn spawn_wave(
                 };
                 let y = 360.0 + (i as f32) * 20.0;
 
+                let hp = entry.hp * hp_mult;
+                let base_interval = rng.gen_range(1.0..2.0);
+                let fire_interval = base_interval / fire_mult;
+
                 commands.spawn((
                     Sprite {
                         image: img.clone(),
@@ -131,12 +155,12 @@ fn spawn_wave(
                     },
                     Transform::from_xyz(x, y, 5.0),
                     Enemy,
-                    Health { current: entry.hp, max: entry.hp },
+                    Health { current: hp, max: hp },
                     entry.pattern,
                     ScrapValue(entry.scrap),
                     EnemySpawnTime(spawn_time),
                     EnemyFireTimer {
-                        timer: Timer::from_seconds(rng.gen_range(2.0..3.5), TimerMode::Repeating),
+                        timer: Timer::from_seconds(fire_interval, TimerMode::Repeating),
                     },
                     CombatEntity,
                 ));
