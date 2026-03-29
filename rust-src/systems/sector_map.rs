@@ -130,9 +130,7 @@ pub fn sector_map_ui(
                 let mx = mission.map_x * w;
                 let my = area_top + mission.map_y * area_h;
                 let is_completed = campaign.completed_nodes.contains(&mission.id.to_string());
-                let is_accessible = mission.requires.iter().all(|req| {
-                    campaign.completed_nodes.contains(&req.to_string())
-                }) && !is_completed;
+                let is_accessible = is_mission_accessible(mission, &campaign) && !is_completed;
 
                 if is_accessible {
                     let rect = egui::Rect::from_center_size(
@@ -172,9 +170,7 @@ pub fn sector_map_ui(
                 let my = area_top + mission.map_y * area_h;
 
                 let is_completed = campaign.completed_nodes.contains(&mission.id.to_string());
-                let is_accessible = mission.requires.iter().all(|req| {
-                    campaign.completed_nodes.contains(&req.to_string())
-                }) && !is_completed;
+                let is_accessible = is_mission_accessible(mission, &campaign) && !is_completed;
 
                 let (node_color, text_color) = if is_completed {
                     (
@@ -251,6 +247,40 @@ pub fn sector_map_ui(
             }
         }
     }
+}
+
+fn is_mission_accessible(
+    mission: &crate::data::missions::MissionNode,
+    campaign: &crate::resources::campaign::CampaignState,
+) -> bool {
+    // Check prerequisite missions (AND or OR gate)
+    let prereqs_met = if mission.requires.is_empty() {
+        true
+    } else if mission.requires_any {
+        // OR gate: any one prerequisite completed
+        mission.requires.iter().any(|req| {
+            campaign.completed_nodes.contains(&req.to_string())
+        })
+    } else {
+        // AND gate: all prerequisites completed
+        mission.requires.iter().all(|req| {
+            campaign.completed_nodes.contains(&req.to_string())
+        })
+    };
+
+    if !prereqs_met {
+        return false;
+    }
+
+    // Check faction reputation gate
+    if let (Some(faction), Some(rep_required)) = (mission.faction_gate, mission.faction_rep_required) {
+        let player_rep = campaign.get_faction_rep(faction);
+        if player_rep < rep_required {
+            return false;
+        }
+    }
+
+    true
 }
 
 pub fn cleanup_sector_map(mut commands: Commands, entities: Query<Entity, With<SectorMapEntity>>) {

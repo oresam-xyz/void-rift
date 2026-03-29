@@ -85,6 +85,8 @@ fn main() {
                 systems::combat::collision::collision_system,
                 systems::combat::base_defense::base_defense_system,
                 systems::combat::bullet_patterns::enemy_fire_system,
+                systems::combat::bullet_patterns::boss_fire_system,
+                systems::combat::boss_phase::boss_phase_system,
                 systems::combat::autorepair::autorepair_system,
             )
                 .run_if(in_state(states::GameState::Combat)),
@@ -131,6 +133,13 @@ fn main() {
             systems::game_over::game_over_ui.run_if(in_state(states::GameState::GameOver)),
         )
         .add_systems(OnExit(states::GameState::GameOver), systems::game_over::cleanup_game_over)
+        // Victory systems
+        .add_systems(OnEnter(states::GameState::Victory), systems::victory::setup_victory)
+        .add_systems(
+            Update,
+            systems::victory::victory_ui.run_if(in_state(states::GameState::Victory)),
+        )
+        .add_systems(OnExit(states::GameState::Victory), systems::victory::cleanup_victory)
         // Parallax (runs in combat and sector map)
         .add_systems(
             Update,

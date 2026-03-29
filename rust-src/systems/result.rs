@@ -108,7 +108,23 @@ pub fn result_ui(
                 );
                 if cont.clicked() {
                     campaign.complete_mission(&mission_id, scrap, data_cores);
-                    next_state.set(GameState::SectorMap);
+
+                    // Route based on mission type
+                    match mission_id.as_str() {
+                        "act1_boss" => {
+                            // Trigger aftermath dialogue with Commander Veth
+                            campaign.current_dialogue_id = Some("act1_boss_aftermath".to_string());
+                            next_state.set(GameState::Dialogue);
+                        }
+                        "act2_boss" => {
+                            // Trigger ending dialogue then victory
+                            campaign.current_dialogue_id = Some("act2_boss_victory".to_string());
+                            next_state.set(GameState::Dialogue);
+                        }
+                        _ => {
+                            next_state.set(GameState::SectorMap);
+                        }
+                    }
                 }
             });
         });

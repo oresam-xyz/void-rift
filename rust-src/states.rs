@@ -13,4 +13,5 @@ pub enum GameState {
     Equipment,
     Dialogue,
     GameOver,
+    Victory,
 }

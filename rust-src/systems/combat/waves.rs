@@ -98,72 +98,49 @@ fn spawn_wave(
     commands: &mut Commands,
     tex: &TextureHandles,
     wave_idx: usize,
-    _total_waves: usize,
+    total_waves: usize,
     time: &Time,
 ) {
     let mut rng = rand::thread_rng();
-
-    let scout_count = 3 + wave_idx;
-    let gunship_count = if wave_idx >= 2 { 1 + wave_idx / 3 } else { 0 };
-
     let spawn_time = time.elapsed_secs();
 
-    if let Some(img) = &tex.enemy_scout {
-        for i in 0..scout_count {
-            let x = -200.0 + (i as f32) * 100.0;
-            let y = 360.0 + (i as f32) * 20.0;
-            let pattern = if i % 2 == 0 {
-                MovementPattern::DriftDown
-            } else {
-                MovementPattern::SineWave
+    // Use hardcoded wave data
+    let wave_defs = crate::data::waves::get_waves(total_waves as u32);
+    let wave_def = wave_defs.get(wave_idx);
+
+    if let Some(wave) = wave_def {
+        let enemy_count = wave.enemies.len();
+        for (i, entry) in wave.enemies.iter().enumerate() {
+            let img = match entry.enemy_type {
+                "gunship" => &tex.enemy_gunship,
+                _ => &tex.enemy_scout,
             };
 
-            commands.spawn((
-                Sprite {
-                    image: img.clone(),
-                    ..default()
-                },
-                Transform::from_xyz(x, y, 5.0),
-                Enemy,
-                Health {
-                    current: 20.0 + (wave_idx as f32) * 5.0,
-                    max: 20.0 + (wave_idx as f32) * 5.0,
-                },
-                pattern,
-                ScrapValue(5 + wave_idx as u32),
-                EnemySpawnTime(spawn_time),
-                EnemyFireTimer {
-                    timer: Timer::from_seconds(rng.gen_range(2.0..3.5), TimerMode::Repeating),
-                },
-                CombatEntity,
-            ));
-        }
-    }
+            if let Some(img) = img {
+                let x = if enemy_count > 1 {
+                    -200.0 + (i as f32) * (400.0 / (enemy_count - 1).max(1) as f32)
+                } else {
+                    0.0
+                };
+                let y = 360.0 + (i as f32) * 20.0;
 
-    if let Some(img) = &tex.enemy_gunship {
-        for i in 0..gunship_count {
-            let x = -100.0 + (i as f32) * 200.0;
-            let y = 380.0;
-
-            commands.spawn((
-                Sprite {
-                    image: img.clone(),
-                    ..default()
-                },
-                Transform::from_xyz(x, y, 5.0),
-                Enemy,
-                Health {
-                    current: 50.0 + (wave_idx as f32) * 10.0,
-                    max: 50.0 + (wave_idx as f32) * 10.0,
-                },
-                MovementPattern::Strafe,
-                ScrapValue(15 + wave_idx as u32 * 2),
-                EnemySpawnTime(spawn_time),
-                EnemyFireTimer {
-                    timer: Timer::from_seconds(rng.gen_range(1.8..3.0), TimerMode::Repeating),
-                },
-                CombatEntity,
-            ));
+                commands.spawn((
+                    Sprite {
+                        image: img.clone(),
+                        ..default()
+                    },
+                    Transform::from_xyz(x, y, 5.0),
+                    Enemy,
+                    Health { current: entry.hp, max: entry.hp },
+                    entry.pattern,
+                    ScrapValue(entry.scrap),
+                    EnemySpawnTime(spawn_time),
+                    EnemyFireTimer {
+                        timer: Timer::from_seconds(rng.gen_range(2.0..3.5), TimerMode::Repeating),
+                    },
+                    CombatEntity,
+                ));
+            }
         }
     }
 }

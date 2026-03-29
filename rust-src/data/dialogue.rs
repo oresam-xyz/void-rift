@@ -89,5 +89,26 @@ pub fn get_dialogues() -> HashMap<&'static str, DialogueData> {
         ],
     });
 
+    map.insert("act2_boss_victory", DialogueData {
+        id: "act2_boss_victory",
+        speaker: "THE SILENCE",
+        speaker_color: [138, 43, 226],
+        text: "\"You broke the construct. But you only silenced a messenger. The rift remains. Whatever watches from the other side... it knows your name now.\"",
+        choices: vec![
+            DialogueChoice {
+                label: "I'll be ready.",
+                faction: "silence",
+                rep_change: 5,
+                next_text: "The rift pulses once. Then stillness. For now.",
+            },
+            DialogueChoice {
+                label: "Let it come.",
+                faction: "neutral",
+                rep_change: 0,
+                next_text: "Silence. The kind that presses against your hull like a living thing.",
+            },
+        ],
+    });
+
     map
 }

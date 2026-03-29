@@ -8,3 +8,4 @@ pub mod parallax;
 pub mod research;
 pub mod result;
 pub mod sector_map;
+pub mod victory;

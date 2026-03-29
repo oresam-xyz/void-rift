@@ -110,7 +110,7 @@ pub fn dialogue_ui(
                         .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgb(0, 255, 255))),
                     );
                     if cont.clicked() {
-                        // Complete the mission node
+                        // Complete the mission node (if this dialogue is a mission)
                         let missions = get_missions();
                         if let Some(mission) = missions.iter().find(|m| m.id == dialogue_id.as_str()) {
                             campaign.complete_mission(
@@ -119,8 +119,14 @@ pub fn dialogue_ui(
                                 mission.data_core_reward,
                             );
                         }
+
+                        // Route based on dialogue type
+                        let next = match dialogue_id.as_str() {
+                            "act2_boss_victory" => GameState::Victory,
+                            _ => GameState::SectorMap,
+                        };
                         campaign.current_dialogue_id = None;
-                        next_state.set(GameState::SectorMap);
+                        next_state.set(next);
                     }
                 } else {
                     // Show choices

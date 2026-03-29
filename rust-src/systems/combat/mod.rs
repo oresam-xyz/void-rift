@@ -1,5 +1,6 @@
 pub mod autorepair;
 pub mod base_defense;
+pub mod boss_phase;
 pub mod bullet_patterns;
 pub mod bullet_update;
 pub mod cleanup;
