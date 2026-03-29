@@ -73,8 +73,8 @@ impl Default for CampaignState {
             equipped_engine: None,
             equipped_special: None,
             equipped_ship: "sparrow".to_string(),
-            scrap: 0,
-            data_cores: 0,
+            scrap: 999,
+            data_cores: 999,
             current_dialogue_id: None,
             last_mission_score: 0,
             last_mission_scrap: 0,
@@ -131,6 +131,27 @@ impl CampaignState {
         self.scrap -= scrap_cost;
         self.data_cores -= data_cores_cost;
         self.research_unlocked.push(node_id.to_string());
+
+        // Look up the research node and process its Unlock effect
+        let nodes = crate::data::research::get_research_nodes();
+        if let Some(node) = nodes.iter().find(|n| n.id == node_id) {
+            if let crate::data::research::ResearchEffect::Unlock { unlock } = &node.effect {
+                let unlock_str = unlock.to_string();
+                // Store the unlock string so equipment filtering works
+                if !self.research_unlocked.contains(&unlock_str) {
+                    self.research_unlocked.push(unlock_str.clone());
+                }
+                // If this unlocks a weapon, add it to inventory
+                if let Some(weapon_id) = crate::data::weapons::WeaponId::from_str(&unlock_str) {
+                    let base = crate::data::weapons::get_base_weapon(weapon_id);
+                    self.add_to_inventory(WeaponItem {
+                        id: unlock_str,
+                        name: base.name.to_string(),
+                        weapon_type: format!("{:?}", base.weapon_type).to_lowercase(),
+                    });
+                }
+            }
+        }
         true
     }
 

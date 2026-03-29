@@ -1,3 +1,4 @@
+pub mod autorepair;
 pub mod base_defense;
 pub mod bullet_patterns;
 pub mod bullet_update;

@@ -85,6 +85,7 @@ fn main() {
                 systems::combat::collision::collision_system,
                 systems::combat::base_defense::base_defense_system,
                 systems::combat::bullet_patterns::enemy_fire_system,
+                systems::combat::autorepair::autorepair_system,
             )
                 .run_if(in_state(states::GameState::Combat)),
         )

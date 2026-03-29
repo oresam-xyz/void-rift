@@ -17,6 +17,7 @@ pub fn collision_system(
     mut commands: Commands,
     paused: Res<CombatPaused>,
     tex: Res<TextureHandles>,
+    campaign: Res<crate::resources::campaign::CampaignState>,
     mut score: ResMut<CombatScore>,
     mut scrap_earned: ResMut<CombatScrapEarned>,
     mut enemy_killed_events: EventWriter<EnemyKilledEvent>,
@@ -61,7 +62,11 @@ pub fn collision_system(
 
                 if health.current <= 0.0 {
                     score.0 += scrap_value.0 * 10;
-                    scrap_earned.0 += scrap_value.0;
+                    let mut scrap = scrap_value.0;
+                    if campaign.equipped_special.as_deref() == Some("special_scrapmagnet") {
+                        scrap = (scrap as f32 * 1.3).round() as u32;
+                    }
+                    scrap_earned.0 += scrap;
                     enemy_killed_events.write(EnemyKilledEvent {
                         score: score.0,
                     });
