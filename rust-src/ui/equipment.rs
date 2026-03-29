@@ -293,14 +293,24 @@ fn render_equipment_slot(
         ui.add_space(2.0);
         match slot {
             EquipmentSlot::Weapon => {
-                let inventory = campaign.inventory.clone();
-                for item in &inventory {
-                    let is_current = item.id == campaign.equipped_weapon_id;
-                    let stats = WeaponId::from_str(&item.id).map(|id| get_base_weapon(id));
-                    render_selectable_item(ui, &item.name, is_current, true,
-                        stats.as_ref().map(|s| format!("DMG:{:.0} RATE:{:.1}/s x{} {:.0}°", s.damage, s.fire_rate, s.bullet_count, s.spread)).as_deref(),
-                        None, max_w,
-                        || { campaign.equip_weapon(&item.id); ui_state.selecting = None; },
+                // Show ALL weapons, not just inventory
+                let all_weapons = [
+                    WeaponId::PulseCannon,
+                    WeaponId::ScatterShot,
+                    WeaponId::BeamLaser,
+                    WeaponId::HomingMissiles,
+                    WeaponId::VoidLance,
+                ];
+                for &wid in &all_weapons {
+                    let base = get_base_weapon(wid);
+                    let id_str = wid.as_str();
+                    let is_current = campaign.equipped_weapon_id == id_str;
+                    let in_inventory = campaign.inventory.iter().any(|w| w.id == id_str);
+                    let stats_str = format!("DMG:{:.0} RATE:{:.1}/s x{} {:.0}°",
+                        base.damage, base.fire_rate, base.bullet_count, base.spread);
+                    render_selectable_item(ui, base.name, is_current, in_inventory,
+                        Some(&stats_str), Some(base.description), max_w,
+                        || { campaign.equip_weapon(id_str); ui_state.selecting = None; },
                     );
                 }
             }
