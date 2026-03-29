@@ -18,6 +18,7 @@ pub fn collision_system(
     paused: Res<CombatPaused>,
     tex: Res<TextureHandles>,
     mut score: ResMut<CombatScore>,
+    mut scrap_earned: ResMut<CombatScrapEarned>,
     mut enemy_killed_events: EventWriter<EnemyKilledEvent>,
     mut shield_events: EventWriter<CombatShieldEvent>,
     mut powerup_events: EventWriter<PowerupCollectedEvent>,
@@ -60,6 +61,7 @@ pub fn collision_system(
 
                 if health.current <= 0.0 {
                     score.0 += scrap_value.0 * 10;
+                    scrap_earned.0 += scrap_value.0;
                     enemy_killed_events.write(EnemyKilledEvent {
                         score: score.0,
                     });

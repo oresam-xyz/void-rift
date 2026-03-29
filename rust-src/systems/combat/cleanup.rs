@@ -11,6 +11,7 @@ pub fn cleanup_combat(
     }
 
     commands.remove_resource::<CombatScore>();
+    commands.remove_resource::<CombatScrapEarned>();
     commands.remove_resource::<BaseDefense>();
     commands.remove_resource::<CombatPaused>();
     commands.remove_resource::<RapidFireTimer>();

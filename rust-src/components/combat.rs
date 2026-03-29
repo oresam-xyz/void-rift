@@ -3,6 +3,10 @@ use bevy::prelude::*;
 #[derive(Resource, Default)]
 pub struct CombatScore(pub u32);
 
+/// Tracks scrap earned from killing enemies during combat
+#[derive(Resource, Default)]
+pub struct CombatScrapEarned(pub u32);
+
 #[derive(Resource)]
 pub struct WaveTracker {
     pub current_wave: usize,

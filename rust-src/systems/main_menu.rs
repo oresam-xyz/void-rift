@@ -99,23 +99,8 @@ pub fn main_menu_ui(
                     ui.add_space(10.0);
                 }
 
-                // Research button
-                let research = ui.add(
-                    egui::Button::new(
-                        egui::RichText::new("> RESEARCH")
-                            .size(20.0)
-                            .color(egui::Color32::from_rgb(155, 48, 255))
-                            .family(egui::FontFamily::Monospace),
-                    )
-                    .fill(egui::Color32::TRANSPARENT)
-                    .stroke(egui::Stroke::NONE),
-                );
-                if research.clicked() {
-                    next_state.set(GameState::Research);
-                }
-
                 // Version tag at bottom
-                ui.add_space(h * 0.15);
+                ui.add_space(h * 0.2);
                 ui.label(
                     egui::RichText::new("v0.1.0-prototype")
                         .size(10.0)

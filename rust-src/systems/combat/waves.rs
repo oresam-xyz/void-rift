@@ -18,6 +18,7 @@ pub fn wave_system(
     tex: Res<TextureHandles>,
     mut next_state: ResMut<NextState<GameState>>,
     score: Option<Res<CombatScore>>,
+    scrap_earned: Option<Res<CombatScrapEarned>>,
     enemies: Query<Entity, With<Enemy>>,
 ) {
     if paused.0 {
@@ -58,6 +59,7 @@ pub fn wave_system(
             wave_tracker.mission_complete = true;
 
             let scrap_reward = mission.map(|m| m.scrap_reward).unwrap_or(0);
+            let kill_scrap = scrap_earned.as_ref().map(|s| s.0).unwrap_or(0);
             let data_core_reward = mission.map(|m| m.data_core_reward).unwrap_or(0);
             let story_beat = mission.and_then(|m| m.story_beat.map(|s| s.to_string()));
             let current_score = score.as_ref().map(|s| s.0).unwrap_or(0);
@@ -65,7 +67,7 @@ pub fn wave_system(
             commands.insert_resource(MissionResult {
                 mission_id,
                 score: current_score,
-                scrap_earned: scrap_reward,
+                scrap_earned: scrap_reward + kill_scrap,
                 data_cores_earned: data_core_reward,
                 story_beat,
             });

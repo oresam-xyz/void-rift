@@ -90,6 +90,7 @@ pub fn setup_combat(
 
     // Combat resources
     commands.insert_resource(CombatScore(0));
+    commands.insert_resource(CombatScrapEarned(0));
     commands.insert_resource(BaseDefense::default());
     commands.insert_resource(CombatPaused(false));
     commands.insert_resource(RapidFireTimer::default());

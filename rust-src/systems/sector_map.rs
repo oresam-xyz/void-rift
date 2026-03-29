@@ -169,22 +169,41 @@ pub fn sector_map_ui(
                 );
             }
 
-            // Back button
+            // Bottom buttons
             ui.vertical_centered(|ui| {
-                ui.add_space(h - 35.0);
-                let back = ui.add(
-                    egui::Button::new(
-                        egui::RichText::new("< BACK TO MENU")
-                            .size(14.0)
-                            .color(egui::Color32::from_rgb(155, 48, 255))
-                            .family(egui::FontFamily::Monospace),
-                    )
-                    .fill(egui::Color32::TRANSPARENT)
-                    .stroke(egui::Stroke::NONE),
-                );
-                if back.clicked() {
-                    next_state.set(GameState::MainMenu);
-                }
+                ui.add_space(h - 55.0);
+
+                ui.horizontal(|ui| {
+                    let back = ui.add(
+                        egui::Button::new(
+                            egui::RichText::new("< BACK TO MENU")
+                                .size(14.0)
+                                .color(egui::Color32::from_rgb(155, 48, 255))
+                                .family(egui::FontFamily::Monospace),
+                        )
+                        .fill(egui::Color32::TRANSPARENT)
+                        .stroke(egui::Stroke::NONE),
+                    );
+                    if back.clicked() {
+                        next_state.set(GameState::MainMenu);
+                    }
+
+                    ui.add_space(20.0);
+
+                    let research = ui.add(
+                        egui::Button::new(
+                            egui::RichText::new("> RESEARCH LAB")
+                                .size(14.0)
+                                .color(egui::Color32::from_rgb(0, 255, 255))
+                                .family(egui::FontFamily::Monospace),
+                        )
+                        .fill(egui::Color32::TRANSPARENT)
+                        .stroke(egui::Stroke::NONE),
+                    );
+                    if research.clicked() {
+                        next_state.set(GameState::Research);
+                    }
+                });
             });
         });
 
